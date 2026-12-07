@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111326">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sleepwell">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Sleepwell — Sleep Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1020;--panel:#171b30;--panel2:#202641;--line:#303956;--text:#f4f5ff;--muted:#a6aec8;--accent:#a99bff;--good:#7bd8b0;--warn:#f3c878}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#25264a 0,#0d1020 55%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:720px;margin:auto;padding:22px 16px 40px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.brand{display:flex;gap:12px;align-items:center}.logo{width:48px;height:48px;border-radius:16px;background:#302d58;display:grid;place-items:center;font-size:25px}.eyebrow{font-size:11px;letter-spacing:1.5px;color:var(--muted)}h1{font-size:27px;margin:0}h2{font-size:19px;margin:0 0 13px}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:12px}
+nav{display:flex;gap:7px;background:#11162a;padding:5px;border-radius:14px;margin-bottom:18px}nav button{flex:1;background:transparent;color:var(--muted);padding:11px 5px}nav button.active{background:#303255;color:white}
+button,.button{border:0;border-radius:12px;background:var(--accent);color:#17142e;font-weight:700;padding:13px 15px;font-size:15px;cursor:pointer}button.secondary,.button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#4a2738;color:#ffd8e3}
+.card{background:linear-gradient(145deg,#1b2038,#15192c);border:1px solid var(--line);border-radius:19px;padding:17px;margin:13px 0}.hero{padding:20px;background:linear-gradient(135deg,#393568,#202342)}.muted{color:var(--muted)}.small{font-size:12px}.big{font-size:34px;font-weight:800;letter-spacing:-1px;margin:7px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#11162a;border-radius:14px;padding:14px}.stat strong{display:block;font-size:22px;margin:7px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.field{display:grid;gap:7px;margin:12px 0}label{font-size:13px;color:var(--muted)}input,select,textarea{width:100%;background:#0f1427;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;min-height:46px}textarea{min-height:75px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{width:100%}.tabs{display:none}.tabs.active{display:block}.barlist{display:flex;align-items:end;gap:8px;height:150px;padding:10px 0 0}.barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:end}.bar{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(#c0b5ff,#7869d7);min-height:3px}.barlabel{font-size:11px;color:var(--muted)}.historyitem{padding:13px 0;border-bottom:1px solid var(--line)}.badge{font-size:12px;border-radius:99px;padding:5px 9px;background:#292e4b;color:#d9d4ff}.notice{background:#202641;border:1px solid #394366;padding:12px;border-radius:12px;font-size:13px;color:#d3d8ed;line-height:1.45}.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:25px;line-height:1.5}
+
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.calendar-head button{padding:9px 12px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-dow{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}
+.calendar-day{min-width:0;min-height:56px;border-radius:10px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#252b43;color:var(--muted);border:1px solid transparent;font-size:12px}
+.calendar-day.empty{background:transparent;border-color:transparent}
+.calendar-day.good{background:#164a3a;color:#bff7dc;border-color:#287d60}
+.calendar-day.bad{background:#542638;color:#ffd4df;border-color:#9a4562}
+.calendar-day.today{outline:2px solid var(--accent);outline-offset:1px}
+.calendar-day.selected{box-shadow:0 0 0 2px white inset}
+.calendar-day .hours{font-size:9px;white-space:nowrap}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.day-detail{background:#11162a;border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:13px}
+@media(max-width:380px){nav{gap:3px}nav button{font-size:12px;padding:10px 2px}.calendar-grid{gap:3px}.calendar-day{min-height:49px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div class="brand"><div class="logo">☾</div><div><h1>Sleepwell</h1><div class="eyebrow">YOUR PERSONAL SLEEP TRACKER</div></div></div>
+ <span class="pill">AM / PM</span>
+</header>
+<nav>
+ <button class="active" data-tab="dash">Dashboard</button><button data-tab="calendar">Calendar</button><button data-tab="history">History</button><button data-tab="insights">Insights</button>
+</nav>
+<section id="dash" class="tabs active">
+ <div class="card hero">
+  <div class="eyebrow">TOTAL SLEEP LOGGED</div><div class="big" id="total">0h 0m</div><div class="muted small" id="count">0 nights recorded</div>
+ </div>
+ <div class="stats">
+  <div class="stat"><span class="muted small">Nightly average</span><strong id="average">—</strong></div>
+  <div class="stat"><span class="muted small">Logging streak</span><strong id="streak">0 days</strong></div>
+ </div>
+ <div class="card"><h2>This week</h2><div class="muted small">Sleep duration by wake-up date</div><div class="barlist" id="chart"></div></div>
+ <div class="card">
+  <h2>Log your sleep</h2>
+  <div class="field"><label for="date">Date you woke up</label><input id="date" type="date"></div>
+  <div class="grid2">
+   <div class="field"><label for="bed">Bedtime</label><input id="bed" type="time" value="22:30"></div>
+   <div class="field"><label for="wake">Wake-up time</label><input id="wake" type="time" value="07:00"></div>
+  </div>
+  <div class="field"><label for="quality">Sleep quality</label><select id="quality"><option>Great</option><option selected>Good</option><option>Okay</option><option>Poor</option></select></div>
+  <div class="field"><label for="note">Notes (optional)</label><textarea id="note" placeholder="How did you feel when you woke up?"></textarea></div>
+  <button class="full" id="save">＋ Save sleep entry</button><p class="small muted" id="formmsg" aria-live="polite"></p>
+ </div>
+ <div class="card">
+  <h2>Apple Health import</h2>
+  <p class="muted small">Safari can't directly read Apple Health. You can export your Health data and import its XML file here. The file is processed in this browser.</p>
+  <div class="notice">On iPhone: open Health → tap your profile picture → Export All Health Data. Unzip the export in the Files app, then choose <b>export.xml</b> below.</div>
+  <div class="field"><label for="healthfile">Choose Apple Health export.xml</label><input id="healthfile" type="file" accept=".xml,text/xml"></div>
+  <button class="secondary full" id="import">Import sleep records</button><p class="small muted" id="importmsg" aria-live="polite"></p>
+ </div>
+</section>
+
+<section id="calendar" class="tabs">
+ <div class="card">
+  <div class="calendar-head">
+   <button class="secondary" id="prevmonth" aria-label="Previous month">‹</button>
+   <h2 id="monthtitle" style="margin:0">Month</h2>
+   <button class="secondary" id="nextmonth" aria-label="Next month">›</button>
+  </div>
+  <div class="legend" style="margin-bottom:12px">
+   <span><i class="dot" style="background:#43bd8b"></i> Goal met</span>
+   <span><i class="dot" style="background:#d45b7c"></i> Below goal</span>
+   <span><i class="dot" style="background:#555e79"></i> No entry</span>
+  </div>
+  <div class="calendar-grid" id="calendargrid"></div>
+  <div class="day-detail" id="daydetail">
+   <b>Select a day</b><p class="small muted" style="margin-bottom:0">Tap a calendar date to see its sleep details.</p>
+  </div>
+ </div>
+ <div class="notice">Green means you reached your current nightly goal. Red means you logged sleep but were below your goal. Gray means no sleep entry was recorded.</div>
+</section>
+
+<section id="history" class="tabs">
+ <div class="card"><div class="row"><h2>Sleep history</h2><button class="secondary" id="export">Export CSV</button></div><div id="historylist" class="muted small">No entries yet.</div></div>
+</section>
+<section id="insights" class="tabs">
+ <div class="card">
+  <h2>Your sleep goal</h2><div class="row"><span class="muted">Nightly target</span><b id="goalval">9 hours</b></div>
+  <div class="field"><input type="range" id="goal" min="8" max="10" step=".5" value="9"></div>
+  <p class="small muted">The general recommendation for teenagers is 8–10 hours per night.</p>
+ </div>
+ <div class="card"><h2>Sleep quality</h2><div id="qualitystats" class="muted small">No sleep entries yet.</div></div>
+ <div class="card"><h2>Data & privacy</h2><p class="small muted">Sleepwell stores your entries in this browser on this device. It does not upload them to a server. Clearing Safari website data can erase locally stored entries, so use Export CSV for a backup.</p><button class="danger full" id="clear">Delete all sleep data</button></div>
+</section>
+<div class="footer">Sleepwell is a personal tracking tool, not a medical device.<br>Sleep data stays on this device unless you choose to export it.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+let entries=JSON.parse(localStorage.getItem('sleepwell.entries')||'[]');
+let goal=Number(localStorage.getItem('sleepwell.goal')||9);
+$('date').value=today();$('goal').value=goal;$('goalval').textContent=goal+' hours';
+function save(){localStorage.setItem('sleepwell.entries',JSON.stringify(entries));render()}
+function duration(b,w){let [bh,bm]=b.split(':').map(Number),[wh,wm]=w.split(':').map(Number);return ((wh*60+wm)-(bh*60+bm)+1440)%1440}
+function fmt(m){return `${Math.floor(m/60)}h ${m%60}m`}
+function streak(){let dates=[...new Set(entries.map(e=>e.date))].sort().reverse();if(!dates.length)return 0;let n=1;for(let i=1;i<dates.length;i++){let a=new Date(dates[i-1]+'T12:00:00'),b=new Date(dates[i]+'T12:00:00');if((a-b)/86400000===1)n++;else break}return n}
+function render(){
+ entries.sort((a,b)=>b.date.localeCompare(a.date));let total=entries.reduce((s,e)=>s+e.minutes,0),avg=entries.length?Math.round(total/entries.length):0;
+ $('total').textContent=fmt(total);$('count').textContent=entries.length+' nights recorded';$('average').textContent=entries.length?fmt(avg):'—';$('streak').textContent=streak()+' days';
+ let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;let e=entries.find(x=>x.date===key);days.push({label:d.toLocaleDateString('en-US',{weekday:'short'}),hours:e?e.minutes/60:0})}
+ $('chart').innerHTML=days.map(d=>`<div class="barcol"><div class="small muted">${d.hours?d.hours.toFixed(1):''}</div><div class="bar" style="height:${Math.max(2,d.hours/12*100)}%"></div><div class="barlabel">${d.label}</div></div>`).join('');
+ $('historylist').innerHTML=entries.length?entries.map(e=>`<div class="historyitem"><div class="row"><b>${e.date}</b><b>${fmt(e.minutes)}</b></div><div class="row small muted"><span>${e.bed} – ${e.wake}</span><span class="badge">${e.quality}</span></div>${e.note?`<p class="small muted">${escapeHTML(e.note)}</p>`:''}<button class="danger small" data-delete="${e.date}" style="padding:8px 11px;margin-top:7px">Delete</button></div>`).join(''):'No entries yet. Add your first night on the Dashboard.';
+ let qs=['Great','Good','Okay','Poor'];$('qualitystats').innerHTML=qs.map(q=>`${q}: ${entries.filter(e=>e.quality===q).length} nights`).join('<br>');
+ renderCalendar();
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+let calendarMonth=new Date();calendarMonth.setDate(1);let selectedCalendarDate=today();
+function localKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function renderCalendar(){
+ const grid=$('calendargrid');if(!grid)return;
+ const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();
+ $('monthtitle').textContent=calendarMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ const first=new Date(year,month,1),offset=first.getDay(),days=new Date(year,month+1,0).getDate();
+ const labels=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ let out=labels.map(x=>`<div class="calendar-dow">${x}</div>`).join('');
+ for(let i=0;i<offset;i++)out+='<div class="calendar-day empty"></div>';
+ for(let day=1;day<=days;day++){
+  const d=new Date(year,month,day),key=localKey(d),entry=entries.find(e=>e.date===key);
+  const state=entry?(entry.minutes>=goal*60?'good':'bad'):'';
+  const isToday=key===today()?'today':'',selected=key===selectedCalendarDate?'selected':'';
+  const hours=entry?`${(entry.minutes/60).toFixed(1)}h`:'';
+  out+=`<button class="calendar-day ${state} ${isToday} ${selected}" data-caldate="${key}" aria-label="${key}${entry?', '+fmt(entry.minutes):', no sleep logged'}"><span>${day}</span><span class="hours">${hours}</span></button>`;
+ }
+ grid.innerHTML=out;
+ showCalendarDetail(selectedCalendarDate);
+}
+function showCalendarDetail(key){
+ const entry=entries.find(e=>e.date===key);
+ const d=new Date(key+'T12:00:00');
+ const title=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ if(!entry){$('daydetail').innerHTML=`<b>${title}</b><p class="small muted" style="margin-bottom:0">No sleep recorded for this day.</p>`;return}
+ const good=entry.minutes>=goal*60;
+ $('daydetail').innerHTML=`<div class="row"><b>${title}</b><span class="badge" style="background:${good?'#164a3a':'#542638'};color:${good?'#bff7dc':'#ffd4df'}">${good?'Goal met':'Below goal'}</span></div><div style="font-size:25px;font-weight:800;margin:9px 0">${fmt(entry.minutes)}</div><div class="small muted">${escapeHTML(entry.bed)} – ${escapeHTML(entry.wake)} · ${escapeHTML(entry.quality)}</div>${entry.note?`<p class="small muted">${escapeHTML(entry.note)}</p>`:''}`;
+}
+$('calendargrid').addEventListener('click',e=>{const b=e.target.closest('[data-caldate]');if(!b)return;selectedCalendarDate=b.dataset.caldate;renderCalendar()});
+$('prevmonth').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar()};
+$('nextmonth').onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()};
+
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabs').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+$('save').onclick=()=>{let date=$('date').value,bed=$('bed').value,wake=$('wake').value;if(!date||!bed||!wake||duration(bed,wake)===0){$('formmsg').textContent='Please enter a valid date, bedtime, and wake-up time.';return}if(entries.some(e=>e.date===date)){ $('formmsg').textContent='There is already an entry for that wake-up date. Delete it in History to replace it.';return}entries.push({date,bed,wake,minutes:duration(bed,wake),quality:$('quality').value,note:$('note').value.trim()});$('note').value='';$('formmsg').textContent='Sleep entry saved on this device.';save()};
+$('goal').oninput=()=>{$('goalval').textContent=$('goal').value+' hours';localStorage.setItem('sleepwell.goal',$('goal').value)};
+$('historylist').addEventListener('click',e=>{let d=e.target.dataset.delete;if(d){entries=entries.filter(x=>x.date!==d);save()}});
+$('export').onclick=()=>{let rows=[['date','bedtime','wake_up','minutes','quality','notes'],...entries.map(e=>[e.date,e.bed,e.wake,e.minutes,e.quality,e.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');download(csv,'sleepwell-backup.csv','text/csv')};
+function download(content,name,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('clear').onclick=()=>{if(confirm('Delete all Sleepwell entries from this browser? Export a backup first if you need one.')){entries=[];save()}};
+$('import').onclick=async()=>{let f=$('healthfile').files[0];if(!f){$('importmsg').textContent='Choose export.xml first.';return}try{let xml=new DOMParser().parseFromString(await f.text(),'application/xml');if(xml.querySelector('parsererror'))throw Error('That file could not be read as XML. Choose export.xml from the unzipped Apple Health export.');let records=[...xml.querySelectorAll('Record[type="HKCategoryTypeIdentifierSleepAnalysis"]')];let asleep=new Set(['HKCategoryValueSleepAnalysisAsleep','HKCategoryValueSleepAnalysisAsleepUnspecified','HKCategoryValueSleepAnalysisAsleepCore','HKCategoryValueSleepAnalysisAsleepDeep','HKCategoryValueSleepAnalysisAsleepREM']);let map=new Map();for(let r of records){let value=r.getAttribute('value');if(!asleep.has(value))continue;let start=new Date(r.getAttribute('startDate')),end=new Date(r.getAttribute('endDate'));if(!isFinite(start)||!isFinite(end)||end<=start)continue;let date=`${end.getFullYear()}-${String(end.getMonth()+1).padStart(2,'0')}-${String(end.getDate()).padStart(2,'0')}`;if(!map.has(date))map.set(date,[]);map.get(date).push([start.getTime(),end.getTime()])}let added=0;for(let [date,ints] of map){ints.sort((a,b)=>a[0]-b[0]);let merged=[];for(let it of ints){let last=merged[merged.length-1];if(last&&it[0]<=last[1])last[1]=Math.max(last[1],it[1]);else merged.push([...it])}let minutes=Math.round(merged.reduce((s,x)=>s+x[1]-x[0],0)/60000);if(minutes>0&&!entries.some(e=>e.date===date)){let first=new Date(Math.min(...ints.map(x=>x[0]))),last=new Date(Math.max(...ints.map(x=>x[1])));entries.push({date,bed:first.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),wake:last.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),minutes,quality:'Good',note:'Imported from Apple Health'});added++}}save();$('importmsg').textContent=`Imported ${added} new nights. Existing dates were left unchanged.`}catch(e){$('importmsg').textContent=e.message||'Import failed.'}};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
